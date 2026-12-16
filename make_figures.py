@@ -51,19 +51,25 @@ axes[0].set_ylabel(r"conditional exponent $\lambda_i$"); axes[0].text(30, np.log
 fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_lyap.pdf")); plt.close(fig)
 
 # ---- memory capacity ------------------------------------------------------------------
-T3 = pd.DataFrame(json.load(open(os.path.join(OUT, "theory_checks.json")))["T3"])
-fig, axes = plt.subplots(1, 3, figsize=(6.9, 2.1))
-for ax, (act, isc, title) in zip(axes, (("linear", 0.5, "linear"), ("tanh", 0.1, "tanh, input scale 0.1"), ("tanh", 0.5, "tanh, input scale 0.5"))):
+# revised 2026-12-16: lags 0..400 (mc_checks_v2.py); exact linear values shown next to the estimates
+T3 = pd.DataFrame(json.load(open(os.path.join(OUT, "mc_checks_v2.json")))["T3v2"])
+fig, axes = plt.subplots(1, 4, figsize=(6.9, 2.4))
+for ax, (act, isc, title) in zip(axes, (("linear", 0.5, "linear"), ("tanh", 0.1, "tanh, scale 0.1"),
+                                        ("tanh", 0.5, "tanh, scale 0.5"), ("tanh", 1.0, "tanh, scale 1.0"))):
     d = T3[(T3.act == act) & (T3.input_scale == isc)]; lr = d[d.arch == "lowrank"].sort_values("param"); fr = d[d.arch != "lowrank"]
-    if len(fr): ax.axhspan(fr.mc_mean.min(), fr.mc_mean.max(), color=GREY, alpha=0.35, lw=0, label="full rank (range)")
+    if len(fr): ax.axhspan(fr.mc_mean.min(), fr.mc_mean.max(), color=GREY, alpha=0.35, lw=0, label="full rank, estimate")
     rr = np.array([1, 300.0])
-    if act == "linear": ax.plot(rr, rr + 1, color=ORANGE, ls="--", lw=1.0, label="bound $r+1$")
-    ax.errorbar(lr.param, lr.mc_mean, yerr=lr.mc_sd, fmt="-o", color=BLUE, ms=3.5, lw=1.4, elinewidth=0.8, label="low rank")
-    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(1.5, 280); ax.set_ylim(1.3, 200)
+    if act == "linear":
+        ax.plot(rr, rr + 1, color=ORANGE, ls="--", lw=1.0, label="exact, $r+1$")
+        ax.axhline(500, color="k", ls=":", lw=1.0, label="exact, full rank ($N$)")
+    ax.errorbar(lr.param, lr.mc_mean, yerr=lr.mc_sd, fmt="-o", color=BLUE, ms=3.0, lw=1.3, elinewidth=0.8, label="low rank, estimate")
+    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlim(1.5, 280); ax.set_ylim(1.8, 900)
     ax.set_xticks([2, 10, 50, 200]); ax.set_xticklabels(["2", "10", "50", "200"]); ax.minorticks_off()
     ax.set_title(title, fontsize=8, pad=3); ax.set_xlabel("rank $r$")
-axes[0].set_ylabel("memory capacity"); axes[0].legend(fontsize=7, loc="lower right")
-fig.tight_layout(); fig.savefig(os.path.join(FIG, "fig_mc.pdf")); plt.close(fig)
+    if ax is not axes[0]: ax.set_yticklabels([])
+axes[0].set_ylabel("memory capacity"); h, l = axes[0].get_legend_handles_labels()
+fig.legend(h, l, loc="lower center", ncol=4, fontsize=7, frameon=False)
+fig.tight_layout(rect=(0, 0.1, 1, 1)); fig.savefig(os.path.join(FIG, "fig_mc.pdf")); plt.close(fig)
 
 # ---- rank versus attractor dimension (E5b) -----------------------------------------------
 TRUE = {"henon": (1.258, 1, 0.419), "lorenz_x": (2.062, 2, 0.906), "rossler_x": (2.013, 2, 0.0714)}
