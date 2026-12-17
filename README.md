@@ -53,6 +53,18 @@ p-values), `profile_*.csv` (score against rank), `configs_*.csv` (selected setti
 
 Track A is the one-step normalised root mean square error; track B is the valid prediction time of the free-running network.
 
+### Terms in the files and in the manuscript
+
+The file names, the protocol and the analysis scripts keep the names used when the runs were made. The revised
+manuscript uses the following terms instead.
+
+| In this repository | In the manuscript |
+|---|---|
+| track A | one-step score (one-step NRMSE) |
+| track B | valid prediction time (VPT) |
+| shaped latent matrix (`lowrank_orth`, `lowrank_cycle`) | low-rank reservoir with $W = QAQ^\top$ |
+| necessary rank | lower bound on the rank |
+
 ## Reproducing
 
 Python 3.12 with the packages in `requirements.txt`. The results were produced with numpy 2.5, scipy 1.18, pandas 3.1
